@@ -67,3 +67,7 @@ yarn-error.log*
 # ==========================================
 docs/ud1/retos/
 docs/ud1/retos_solucion/
+
+# Ficheros que generan los cuadernos de clase al ejecutarse
+notebooks/**/datos_clase/
+notebooks/**/resultados/

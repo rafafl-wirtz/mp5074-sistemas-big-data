@@ -1072,6 +1072,24 @@ pedidos.explode("productos")       # una fila por producto: P1 teclado, P1 rató
 
 ### 14.1 `concat`: apilar
 
+**Ejemplo sencillo:** dos tablas con las mismas columnas, una debajo de otra.
+
+```python
+t1 = pd.DataFrame({"tienda": ["Coruña", "Vigo"], "importe": [120, 80]})
+t2 = pd.DataFrame({"tienda": ["Lugo", "Ferrol"], "importe": [95, 60]})
+pd.concat([t1, t2], ignore_index=True)     # ignore_index=True: renumera 0, 1, 2, 3
+```
+
+```
+   tienda  importe
+0  Coruña      120
+1    Vigo       80
+2    Lugo       95
+3  Ferrol       60
+```
+
+Con los datos del manual:
+
 ```python
 enero = ventas[ventas["fecha"].dt.month == 1]      # ventas de enero
 febrero = ventas[ventas["fecha"].dt.month == 2]    # ventas de febrero
@@ -1082,6 +1100,34 @@ pd.concat([ventas[["tienda"]], ventas[["importe"]]], axis=1)    # axis=1: una al
 ```
 
 ### 14.2 `merge`: unir por columnas clave (como un `JOIN` de SQL)
+
+**Ejemplo sencillo:** el pedido 103 es del cliente 4, que no está en `clientes_ej`, y Carla (3) no tiene pedidos.
+
+```python
+pedidos = pd.DataFrame({"id_pedido": [101, 102, 103], "id_cliente": [1, 2, 4]})
+clientes_ej = pd.DataFrame({"id_cliente": [1, 2, 3], "nombre": ["Ana", "Brais", "Carla"]})
+
+pedidos.merge(clientes_ej, on="id_cliente")              # inner: solo las claves que están en las dos
+```
+
+```
+   id_pedido  id_cliente nombre
+0        101           1    Ana
+1        102           2  Brais
+```
+
+```python
+pedidos.merge(clientes_ej, on="id_cliente", how="left")  # left: todos los pedidos; NaN si no hay cliente
+```
+
+```
+   id_pedido  id_cliente nombre
+0        101           1    Ana
+1        102           2  Brais
+2        103           4    NaN
+```
+
+Con los datos del manual:
 
 ```python
 # on: columna que tienen en común; how="left": se conservan TODAS las ventas
@@ -1131,6 +1177,25 @@ ventas.merge(clientes, on="id_cliente", how="left", validate="many_to_one")
 > ⚠️ **Comprueba siempre el número de filas** antes y después de un `merge`. Si la tabla de la derecha tiene **claves duplicadas**, las filas se multiplican sin avisar. `validate="many_to_one"` lo detecta.
 
 ### 14.3 `join`: unir por índice
+
+**Ejemplo sencillo:** el índice (el nombre del producto) hace de clave.
+
+```python
+stock = pd.DataFrame({"unidades": [10, 0, 5]}, index=["teclado", "ratón", "monitor"])
+precios = pd.DataFrame({"precio": [25, 15]}, index=["teclado", "monitor"])
+stock.join(precios)        # por defecto how="left": todas las filas de stock
+```
+
+```
+         unidades  precio
+teclado        10    25.0
+ratón           0     NaN
+monitor         5    15.0
+```
+
+> El `NaN` convierte `precio` en `float` (25 → 25.0).
+
+Con los datos del manual:
 
 ```python
 resumen_tienda = ventas.groupby("tienda")[["importe"]].sum()   # la tienda queda como índice
